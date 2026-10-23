@@ -1,0 +1,66 @@
+seed: 42
+
+paths:
+  casia_root: data/raw/CASIA2
+  authentic_dir: Au
+  tampered_dir: Tp
+  groundtruth_dir: "CASIA 2 Groundtruth"
+  splits_dir: data/splits
+  checkpoint_dir: checkpoints
+  outputs_dir: outputs
+
+data:
+  image_size: 224
+  train_ratio: 0.70
+  val_ratio: 0.15
+  test_ratio: 0.15
+  normalize: true            # ImageNet normalization applied inside the model, RGB branch only
+  imagenet_mean: [0.485, 0.456, 0.406]
+  imagenet_std: [0.229, 0.224, 0.225]
+
+augmentation:
+  horizontal_flip_prob: 0.5
+  vertical_flip_prob: 0.2
+  random_resized_crop_prob: 0.5
+  random_resized_crop_scale: [0.7, 1.0]
+  color_jitter_prob: 0.3
+  color_jitter_brightness: 0.2
+  color_jitter_contrast: 0.2
+  color_jitter_saturation: 0.2
+  jpeg_augment_prob: 0.3
+  jpeg_quality_range: [50, 95]
+
+training:
+  batch_size: 16
+  epochs: 50
+  learning_rate: 0.0001
+  weight_decay: 0.0001
+  num_workers: 4
+  use_amp: true
+  early_stopping_patience: 7
+  grad_clip_norm: 5.0
+
+loss:
+  classification_weight: 1.0
+  bce_weight: 1.0
+  dice_weight: 1.0
+  # Set to null to auto-compute from training-split class frequencies, or give
+  # two explicit floats [real_weight, fake_weight] to override.
+  class_weights: null
+
+model:
+  backbone: resnet18
+  pretrained: true
+  fusion_type: concat   # "concat" (FusionBlock) or "gated" (GatedFusion), see src/models/fusion.py
+
+optimizer:
+  name: adamw
+  scheduler: reduce_on_plateau
+  scheduler_factor: 0.5
+  scheduler_patience: 3
+
+checkpoint:
+  path: checkpoints/best_trumvss.pth
+
+inference:
+  mask_threshold: 0.5   # starting point only -- tune on the validation set, see docs
