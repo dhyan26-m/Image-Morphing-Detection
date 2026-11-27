@@ -29,3 +29,6 @@ __pycache__/
 outputs/
 runs/
 *.log
+
+!checkpoints/
+!checkpoints/*.pth
